@@ -225,8 +225,8 @@
     themeToggleIcon: document.getElementById('themeToggleIcon'),
     themeToggleLabel: document.getElementById('themeToggleLabel'),
     shuffleBtn: document.getElementById('shuffleBtn'),
-    shuffleColorsBtn: document.getElementById('shuffleColorsBtn'),
-    shuffleFontsBtn: document.getElementById('shuffleFontsBtn'),
+    shuffleColorsEnabled: document.getElementById('shuffleColorsEnabled'),
+    shuffleFontsEnabled: document.getElementById('shuffleFontsEnabled'),
     saveBtn: document.getElementById('saveBtn'),
     copyCssBtn: document.getElementById('copyCssBtn'),
     copyJsonBtn: document.getElementById('copyJsonBtn'),
@@ -236,6 +236,9 @@
     colorCountSelect: document.getElementById('colorCountSelect'),
     mainColorEnabled: document.getElementById('mainColorEnabled'),
     mainColorInput: document.getElementById('mainColorInput'),
+    shuffleOptions: document.getElementById('shuffleOptions'),
+    advancedOptions: document.getElementById('advancedOptions'),
+    exportOptions: document.getElementById('exportOptions'),
     liveRegion: document.getElementById('liveRegion'),
     paletteList: document.getElementById('paletteList'),
     headingFontLabel: document.getElementById('headingFontLabel'),
@@ -578,38 +581,45 @@
   }
 
   /* ============================================================
-     SHUFFLE — regenerate palette + fonts together (button + Space
-     shortcut), or independently via the Colors-only / Fonts-only
-     buttons when you want to keep one half fixed while exploring
-     the other.
+     SHUFFLE — the Shuffle button (+ Space shortcut) regenerates
+     colors and/or fonts depending on the "Shuffle Options" checkboxes;
+     both are on by default so it behaves exactly like a combined
+     shuffle until the user narrows the scope.
      ============================================================ */
   function shuffle(){
+    const doColors = el.shuffleColorsEnabled.checked;
+    const doFonts = el.shuffleFontsEnabled.checked;
+    if (!doColors && !doFonts) return; // guarded against by handleShuffleScopeChange, but stay safe
+
     // The saturation slider, color count, and main color are standing
     // preferences ("I like muted 3-color palettes built around blue"),
     // so they intentionally carry over into the new colors rather than
     // resetting on every shuffle.
-    state.basePalette = getRandomPalette(resolveColorCount(), resolveMainColor());
-    recomputePalette();
-    state.fonts = pickFontPair(state.fonts);
-    applyFonts(state.fonts);
-    renderPalette(state.palette);
+    if (doColors){
+      state.basePalette = getRandomPalette(resolveColorCount(), resolveMainColor());
+      recomputePalette();
+      renderPalette(state.palette);
+    }
+    if (doFonts){
+      state.fonts = pickFontPair(state.fonts);
+      applyFonts(state.fonts);
+    }
     renderPreview();
-    announce('Generated a new palette and font pairing');
+
+    announce(
+      doColors && doFonts ? 'Generated a new palette and font pairing' :
+      doColors ? 'Generated a new color palette' :
+      'Generated a new font pairing'
+    );
   }
 
-  function shuffleColors(){
-    state.basePalette = getRandomPalette(resolveColorCount(), resolveMainColor());
-    recomputePalette();
-    renderPalette(state.palette);
-    renderPreview();
-    announce('Generated a new color palette');
-  }
-
-  function shuffleFonts(){
-    state.fonts = pickFontPair(state.fonts);
-    applyFonts(state.fonts);
-    renderPreview();
-    announce('Generated a new font pairing');
+  // At least one of Colors/Fonts must stay checked, otherwise Shuffle would
+  // silently do nothing — revert whichever checkbox the user just cleared.
+  function handleShuffleScopeChange(e){
+    if (!el.shuffleColorsEnabled.checked && !el.shuffleFontsEnabled.checked){
+      e.target.checked = true;
+      announce('At least one of Colors or Fonts must stay selected');
+    }
   }
 
   /* ============================================================
@@ -654,10 +664,18 @@
      getRandomPalette above), with the rest of the palette generated
      harmonically around its hue.
      ============================================================ */
+  // Marks the color input inactive without the native `disabled` attribute —
+  // a real `disabled` color input renders its swatch as flat gray in Chrome,
+  // which would defeat the point of previewing the picked color while off.
+  function setMainColorInputActive(active){
+    el.mainColorInput.tabIndex = active ? 0 : -1;
+    el.mainColorInput.setAttribute('aria-disabled', String(!active));
+  }
+
   function syncMainColorControl(){
     el.mainColorEnabled.checked = state.mainColorEnabled;
     el.mainColorInput.value = state.mainColor;
-    el.mainColorInput.disabled = !state.mainColorEnabled;
+    setMainColorInputActive(state.mainColorEnabled);
   }
 
   function resolveMainColor(){
@@ -667,7 +685,7 @@
   function handleMainColorChange(){
     state.mainColorEnabled = el.mainColorEnabled.checked;
     state.mainColor = el.mainColorInput.value;
-    el.mainColorInput.disabled = !state.mainColorEnabled;
+    setMainColorInputActive(state.mainColorEnabled);
     state.basePalette = getRandomPalette(resolveColorCount(), resolveMainColor());
     recomputePalette();
     renderPalette(state.palette);
@@ -710,8 +728,8 @@
      WIRE UP CONTROLS
      ============================================================ */
   el.shuffleBtn.addEventListener('click', shuffle);
-  el.shuffleColorsBtn.addEventListener('click', shuffleColors);
-  el.shuffleFontsBtn.addEventListener('click', shuffleFonts);
+  el.shuffleColorsEnabled.addEventListener('change', handleShuffleScopeChange);
+  el.shuffleFontsEnabled.addEventListener('change', handleShuffleScopeChange);
   el.saveBtn.addEventListener('click', saveFavorite);
   el.copyCssBtn.addEventListener('click', handleCopyCSS);
   el.copyJsonBtn.addEventListener('click', handleCopyJSON);
@@ -745,6 +763,15 @@
     renderPalette(state.palette);
     renderPreview();
     renderFavorites();
+
+    // All three disclosures start collapsed on narrow screens (keeps the
+    // primary actions above the fold on mobile) and expanded on wider ones.
+    // This is only decided once at load — we don't fight a manual toggle
+    // on resize.
+    const startExpanded = !window.matchMedia('(max-width: 680px)').matches;
+    el.shuffleOptions.open = startExpanded;
+    el.advancedOptions.open = startExpanded;
+    el.exportOptions.open = startExpanded;
   }
 
   init();

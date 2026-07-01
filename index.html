@@ -39,48 +39,64 @@
         <button id="shuffleBtn" class="btn btn-primary" type="button">
           <span aria-hidden="true">🔀</span> Shuffle <kbd class="shortcut-hint">Space</kbd>
         </button>
-        <button id="shuffleColorsBtn" class="btn btn-secondary" type="button">
-          <span aria-hidden="true">🎨</span> Shuffle Colors Only
-        </button>
-        <button id="shuffleFontsBtn" class="btn btn-secondary" type="button">
-          <span aria-hidden="true">🔤</span> Shuffle Fonts Only
-        </button>
         <button id="saveBtn" class="btn btn-secondary" type="button">
           <span aria-hidden="true">★</span> Save to Favorites <kbd class="shortcut-hint">S</kbd>
         </button>
       </div>
-      <div class="export-group">
-        <button id="copyCssBtn" class="btn btn-outline" type="button">
-          Copy CSS <kbd class="shortcut-hint">C</kbd>
-        </button>
-        <button id="copyJsonBtn" class="btn btn-outline" type="button">Copy JSON</button>
-        <button id="downloadJsonBtn" class="btn btn-outline" type="button">Download JSON</button>
-      </div>
+      <details id="exportOptions" class="export-options">
+        <summary>Export Options</summary>
+        <div class="export-group">
+          <button id="copyCssBtn" class="btn btn-outline" type="button">
+            Copy CSS <kbd class="shortcut-hint">C</kbd>
+          </button>
+          <button id="copyJsonBtn" class="btn btn-outline" type="button">Copy JSON</button>
+          <button id="downloadJsonBtn" class="btn btn-outline" type="button">Download JSON</button>
+        </div>
+      </details>
     </div>
-    <div class="controls-secondary-row">
-      <div class="saturation-control">
-        <label for="saturationSlider">Saturation <span id="saturationValue" aria-hidden="true">100%</span></label>
-        <input type="range" id="saturationSlider" min="0" max="100" step="5" value="100" aria-valuetext="100%">
-      </div>
-      <div class="color-count-control">
-        <label for="colorCountSelect">Number of colors</label>
-        <select id="colorCountSelect">
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5" selected>5</option>
-          <option value="6">6</option>
-          <option value="random">Random (2-6)</option>
-        </select>
-      </div>
-      <div class="main-color-control">
-        <label class="main-color-toggle">
-          <input type="checkbox" id="mainColorEnabled">
-          Use main color
+    <!-- Collapsed by default on narrow screens (see init() in script.js) so the
+         first panel doesn't push the primary actions below the fold on mobile;
+         these are occasional tweaks, not per-shuffle actions. -->
+    <details id="shuffleOptions" class="advanced-options">
+      <summary>Shuffle Options</summary>
+      <div class="shuffle-options-row">
+        <label class="shuffle-option-toggle">
+          <input type="checkbox" id="shuffleColorsEnabled" checked>
+          Colors
         </label>
-        <input type="color" id="mainColorInput" value="#6366F1" disabled aria-label="Main color to include in the palette">
+        <label class="shuffle-option-toggle">
+          <input type="checkbox" id="shuffleFontsEnabled" checked>
+          Fonts
+        </label>
       </div>
-    </div>
+    </details>
+    <details id="advancedOptions" class="advanced-options">
+      <summary>Advanced options</summary>
+      <div class="controls-secondary-row">
+        <div class="saturation-control">
+          <label for="saturationSlider">Saturation <span id="saturationValue" aria-hidden="true">100%</span></label>
+          <input type="range" id="saturationSlider" min="0" max="100" step="5" value="100" aria-valuetext="100%">
+        </div>
+        <div class="color-count-control">
+          <label for="colorCountSelect">Number of colors</label>
+          <select id="colorCountSelect">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+            <option value="6">6</option>
+            <option value="random">Random (2-6)</option>
+          </select>
+        </div>
+        <div class="main-color-control">
+          <label class="main-color-toggle">
+            <input type="checkbox" id="mainColorEnabled">
+            Use main color
+          </label>
+          <input type="color" id="mainColorInput" value="#6366F1" tabindex="-1" aria-disabled="true" aria-label="Main color to include in the palette">
+        </div>
+      </div>
+    </details>
     <!-- Screen-reader announcements for copy/save/shuffle/theme actions -->
     <p id="liveRegion" class="sr-only" role="status" aria-live="polite"></p>
   </section>
