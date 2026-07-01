@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Random Aesthetic Generator — Color Palette &amp; Font Pairing Tool</title>
+<title>Palette Font Kit — Color Palette &amp; Font Pairing Tool</title>
 <meta name="description" content="Generate cohesive color palettes and Google Font pairings, preview them live, check WCAG contrast, and export as CSS variables or JSON.">
 
 <!-- Preconnect to Google Fonts hosts so the lazily-injected preview fonts resolve faster once selected -->
@@ -23,7 +23,7 @@
 
 <header class="site-header">
   <div class="container header-inner">
-    <h1 class="app-title">Random Aesthetic Generator</h1>
+    <h1 class="app-title">Palette Font Kit</h1>
     <button id="themeToggle" class="btn" type="button" aria-pressed="false">
       <span id="themeToggleIcon" aria-hidden="true">🌙</span>
       <span id="themeToggleLabel">Dark mode</span>
@@ -36,13 +36,13 @@
   <section class="controls card" aria-label="Generator controls">
     <div class="controls-row">
       <button id="shuffleBtn" class="btn btn-primary" type="button">
-        <span aria-hidden="true">🔀</span> Shuffle <kbd>Space</kbd>
+        <span aria-hidden="true">🔀</span> Shuffle <kbd class="shortcut-hint">Space</kbd>
       </button>
       <button id="saveBtn" class="btn btn-secondary" type="button">
-        <span aria-hidden="true">★</span> Save <kbd>S</kbd>
+        <span aria-hidden="true">★</span> Save to Favorites <kbd class="shortcut-hint">S</kbd>
       </button>
       <button id="copyCssBtn" class="btn btn-secondary" type="button">
-        Copy CSS <kbd>C</kbd>
+        Copy CSS <kbd class="shortcut-hint">C</kbd>
       </button>
       <div class="export-group">
         <button id="copyJsonBtn" class="btn btn-outline" type="button">Copy JSON</button>
@@ -56,28 +56,33 @@
   <div class="main-grid">
     <div class="primary-column">
 
-      <section class="card" aria-labelledby="paletteHeading">
+      <!-- Preview leads the column — it's what the generated aesthetic actually looks like
+           applied, so it comes before the granular hex/contrast/font-name details below. -->
+      <section class="card preview-card" aria-labelledby="previewHeading">
         <div class="card-header">
-          <h2 id="paletteHeading">Palette</h2>
-          <p class="card-hint">Click a swatch to copy its HEX value. Badges show WCAG AA contrast vs. white and black.</p>
-        </div>
-        <ul id="paletteList" class="palette-grid"></ul>
-      </section>
-
-      <section class="card" aria-labelledby="fontsHeading">
-        <div class="card-header">
-          <h2 id="fontsHeading">Font Pairing</h2>
+          <h2 id="previewHeading">Preview</h2>
           <p class="card-hint"><span id="headingFontLabel">—</span> + <span id="bodyFontLabel">—</span></p>
         </div>
 
         <!-- Neutral live preview: background/text never change with the app's dark/light toggle -->
         <div id="previewArea" class="preview-area">
-          <p class="preview-eyebrow">Live Preview</p>
           <h3 id="previewHeadline" class="preview-headline">Design with confidence</h3>
           <p id="previewSubhead" class="preview-subhead">A cohesive palette and font pairing, generated instantly.</p>
+          <!-- Decorative strip showing every palette color in context (not just the 3 used for
+               headline/subhead/button) — purely visual, so it's hidden from assistive tech; the
+               Palette card below already lists every color accessibly. -->
+          <div id="previewSwatchRow" class="preview-swatch-row" aria-hidden="true"></div>
           <p id="previewBody" class="preview-body">The quick brown fox jumps over the lazy dog. This paragraph uses the generated body font at a comfortable reading size, so you can judge legibility before committing to a pairing.</p>
           <button id="previewButton" class="preview-button" type="button">Get Started</button>
         </div>
+      </section>
+
+      <section class="card" aria-labelledby="paletteHeading">
+        <div class="card-header">
+          <h2 id="paletteHeading">Palette details</h2>
+          <p class="card-hint">Click a swatch to copy its HEX value. Badges show WCAG AA contrast vs. white and black.</p>
+        </div>
+        <ul id="paletteList" class="palette-grid"></ul>
       </section>
 
     </div>
@@ -87,19 +92,13 @@
         <div class="card-header">
           <h2 id="favoritesHeading">Favorites</h2>
         </div>
-        <p id="favoritesEmpty" class="card-hint">No favorites saved yet. Press <kbd>S</kbd> or click Save to add the current combination.</p>
+        <p id="favoritesEmpty" class="card-hint">No favorites saved yet. Press <kbd>S</kbd> or click "Save to Favorites" to add the current combination.</p>
         <ul id="favoritesList" class="favorites-list"></ul>
       </section>
     </aside>
   </div>
 
 </main>
-
-<footer class="site-footer">
-  <div class="container">
-    <p>Keyboard shortcuts: <kbd>Space</kbd> shuffle · <kbd>S</kbd> save · <kbd>C</kbd> copy CSS. No tracking, no build step. Released under the MIT License.</p>
-  </div>
-</footer>
 
 <script src="script.js"></script>
 </body>

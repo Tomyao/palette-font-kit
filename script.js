@@ -178,6 +178,7 @@
     previewArea: document.getElementById('previewArea'),
     previewHeadline: document.getElementById('previewHeadline'),
     previewSubhead: document.getElementById('previewSubhead'),
+    previewSwatchRow: document.getElementById('previewSwatchRow'),
     previewButton: document.getElementById('previewButton'),
     favoritesList: document.getElementById('favoritesList'),
     favoritesEmpty: document.getElementById('favoritesEmpty')
@@ -249,7 +250,7 @@
       const hint = document.createElement('span');
       hint.className = 'swatch-copy-hint';
       hint.setAttribute('aria-hidden', 'true');
-      hint.textContent = 'Click to copy';
+      hint.textContent = 'Copy'; // short, so it never wraps or crowds the hex label at narrow swatch widths
 
       btn.append(hexLabel, badges, hint);
       btn.addEventListener('click', () => copySwatch(btn, hex));
@@ -268,6 +269,16 @@
     const buttonColor = c3 || c1;
     el.previewButton.style.backgroundColor = buttonColor;
     el.previewButton.style.color = bestTextColor(buttonColor);
+
+    // Headline/subhead/button only ever use the first 3 colors, so the
+    // remaining 4th-6th colors would otherwise never appear in the preview.
+    // Render the full palette as a decorative strip instead.
+    el.previewSwatchRow.innerHTML = '';
+    state.palette.forEach(hex => {
+      const swatch = document.createElement('span');
+      swatch.style.backgroundColor = hex;
+      el.previewSwatchRow.appendChild(swatch);
+    });
 
     el.previewHeadline.classList.remove('fade-in');
     void el.previewHeadline.offsetWidth; // restart CSS animation

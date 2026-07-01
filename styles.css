@@ -131,7 +131,9 @@ main{ padding:28px 20px 60px; display:flex; flex-direction:column; gap:24px; }
   background:color-mix(in srgb, currentColor 15%, transparent);
   width:fit-content;
 }
-.swatch-copy-hint{ position:absolute; bottom:8px; right:10px; font-size:.68rem; opacity:0; transition:opacity 150ms ease; }
+/* Top-right corner is the one spot never occupied by the hex label (top-left)
+   or the contrast badges (bottom, pushed there by .swatch's space-between). */
+.swatch-copy-hint{ position:absolute; top:8px; right:10px; font-size:.68rem; white-space:nowrap; opacity:0; transition:opacity 150ms ease; }
 .swatch:hover .swatch-copy-hint, .swatch:focus-visible .swatch-copy-hint{ opacity:.85; }
 .swatch.copied::after{
   content:"Copied!"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
@@ -143,9 +145,10 @@ main{ padding:28px 20px 60px; display:flex; flex-direction:column; gap:24px; }
   background:var(--preview-bg); color:var(--preview-text);
   border:1px solid #e5e7eb; border-radius:var(--radius-sm); padding:32px 28px;
 }
-.preview-eyebrow{ text-transform:uppercase; letter-spacing:.08em; font-size:.72rem; color:var(--preview-text-muted); margin:0 0 10px; font-family:var(--font-ui-body); }
 .preview-headline{ font-family:var(--font-heading, inherit); font-size:clamp(1.6rem, 1.2rem + 2vw, 2.6rem); margin:0 0 10px; line-height:1.15; }
 .preview-subhead{ font-family:var(--font-heading, inherit); font-weight:400; font-size:clamp(1.05rem, 1rem + .5vw, 1.3rem); margin:0 0 14px; color:var(--preview-text-muted); }
+.preview-swatch-row{ display:flex; gap:6px; margin:0 0 20px; }
+.preview-swatch-row span{ flex:1 1 0; max-width:56px; height:10px; border-radius:999px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
 .preview-body{ font-family:var(--font-body, inherit); font-size:1rem; max-width:60ch; margin:0 0 22px; color:var(--preview-text); }
 .preview-button{ font-family:var(--font-body, inherit); font-weight:600; border:none; border-radius:8px; padding:12px 22px; font-size:.95rem; cursor:pointer; transition:filter 150ms ease; }
 .preview-button:hover{ filter:brightness(.92); }
@@ -161,7 +164,6 @@ main{ padding:28px 20px 60px; display:flex; flex-direction:column; gap:24px; }
 .favorite-actions{ display:flex; gap:6px; }
 .favorite-actions .btn{ padding:6px 10px; font-size:.78rem; }
 
-.site-footer{ border-top:1px solid var(--border); padding:18px 20px; color:var(--text-muted); font-size:.85rem; }
 kbd{ font-family:ui-monospace, monospace; }
 
 /* Fade/slide-in used when swatches or the preview are regenerated */
@@ -180,4 +182,10 @@ kbd{ font-family:ui-monospace, monospace; }
 @media (max-width:400px){
   .controls-row{ flex-direction:column; align-items:stretch; }
   .export-group{ margin-left:0; }
+}
+
+/* Keyboard shortcuts are meaningless on touch devices without a physical
+   keyboard, so hide the "Space" / "S" / "C" hints below tablet width. */
+@media (max-width:680px){
+  .shortcut-hint{ display:none; }
 }
