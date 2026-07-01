@@ -141,10 +141,15 @@
    * color-theory model, not a full perceptual algorithm — traded off
    * deliberately to keep every generated result cohesive in a
    * dependency-free static file.
+   *
+   * When `mainColorHex` is given, its hue anchors the harmony scheme
+   * (instead of a random hue) AND the color itself is placed in the
+   * palette unaltered, so the exact color the user picked is guaranteed
+   * to show up as a swatch rather than just influencing the mood.
    */
-  function getRandomPalette(count = randInt(4, 6)){
+  function getRandomPalette(count = randInt(4, 6), mainColorHex = null){
     count = Math.min(6, Math.max(2, count));
-    const baseHue = randInt(0, 359);
+    const baseHue = mainColorHex ? hexToHsl(mainColorHex).h : randInt(0, 359);
     const schemes = ['analogous', 'complementary', 'splitComplementary', 'triadic', 'monochrome'];
     const scheme = schemes[randInt(0, schemes.length - 1)];
     let hues = [];
@@ -173,11 +178,17 @@
 
     const lightnessRamp = [20, 34, 50, 64, 78, 90].slice(0, count);
 
-    return hues.map((h, i) => {
+    const palette = hues.map((h, i) => {
       const s = randInt(55, 85);
       const l = Math.min(94, Math.max(8, lightnessRamp[i] + randInt(-6, 6)));
       return hslToHex(h, s, l);
     });
+
+    // Swap the first swatch for the exact picked color (its randomized
+    // saturation/lightness would otherwise drift from what was chosen).
+    if (mainColorHex) palette[0] = mainColorHex.toUpperCase();
+
+    return palette;
   }
 
   /**
@@ -200,7 +211,10 @@
      slider applied, recomputed from basePalette (not from palette)
      each time so repeated adjustments never compound/drift.
      ============================================================ */
-  const state = { basePalette: [], palette: [], fonts: null, saturation: 100, colorCount: 5 };
+  const state = {
+    basePalette: [], palette: [], fonts: null, saturation: 100, colorCount: 5,
+    mainColorEnabled: false, mainColor: '#6366F1'
+  };
 
   function recomputePalette(){
     state.palette = state.basePalette.map(hex => withSaturation(hex, state.saturation));
@@ -220,6 +234,8 @@
     saturationSlider: document.getElementById('saturationSlider'),
     saturationValue: document.getElementById('saturationValue'),
     colorCountSelect: document.getElementById('colorCountSelect'),
+    mainColorEnabled: document.getElementById('mainColorEnabled'),
+    mainColorInput: document.getElementById('mainColorInput'),
     liveRegion: document.getElementById('liveRegion'),
     paletteList: document.getElementById('paletteList'),
     headingFontLabel: document.getElementById('headingFontLabel'),
@@ -443,6 +459,11 @@
     favorites.unshift({
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       palette: state.palette.slice(),
+      // basePalette + saturation let applyFavorite() restore the slider to
+      // where it actually was, instead of resetting it to 100 every time —
+      // recomputing basePalette at this saturation reproduces `palette` exactly.
+      basePalette: state.basePalette.slice(),
+      saturation: state.saturation,
       fonts: JSON.parse(JSON.stringify(state.fonts)),
       createdAt: new Date().toISOString()
     });
@@ -458,14 +479,20 @@
   }
 
   function applyFavorite(fav){
-    // The saved colors become the new base at 100% — otherwise re-applying
-    // a favorite while the slider sits away from 100 would double-apply
-    // whatever saturation adjustment was in effect at save time.
-    state.basePalette = fav.palette.slice();
-    state.saturation = 100;
+    // Restore the exact base colors + saturation % that were in effect when
+    // saved, so the slider lands back where the user left it rather than
+    // resetting to 100 (recomputing at that saturation reproduces fav.palette
+    // exactly). Older favorites saved before basePalette/saturation existed
+    // fall back to treating the saved colors as the base at 100%.
+    state.basePalette = (fav.basePalette || fav.palette).slice();
+    state.saturation = typeof fav.saturation === 'number' ? fav.saturation : 100;
     syncSaturationSlider();
     state.colorCount = fav.palette.length;
     syncColorCountSelect();
+    // A loaded favorite is its own fixed set of colors, so any active
+    // main-color anchor is turned off rather than being applied on top.
+    state.mainColorEnabled = false;
+    syncMainColorControl();
     recomputePalette();
     state.fonts = fav.fonts;
     applyFonts(state.fonts);
@@ -557,10 +584,11 @@
      the other.
      ============================================================ */
   function shuffle(){
-    // The saturation slider and color count are standing preferences
-    // ("I like muted 3-color palettes"), so they intentionally carry
-    // over into the new colors rather than resetting on every shuffle.
-    state.basePalette = getRandomPalette(resolveColorCount());
+    // The saturation slider, color count, and main color are standing
+    // preferences ("I like muted 3-color palettes built around blue"),
+    // so they intentionally carry over into the new colors rather than
+    // resetting on every shuffle.
+    state.basePalette = getRandomPalette(resolveColorCount(), resolveMainColor());
     recomputePalette();
     state.fonts = pickFontPair(state.fonts);
     applyFonts(state.fonts);
@@ -570,7 +598,7 @@
   }
 
   function shuffleColors(){
-    state.basePalette = getRandomPalette(resolveColorCount());
+    state.basePalette = getRandomPalette(resolveColorCount(), resolveMainColor());
     recomputePalette();
     renderPalette(state.palette);
     renderPreview();
@@ -612,11 +640,41 @@
   function handleColorCountChange(){
     state.colorCount = el.colorCountSelect.value === 'random' ? 'random' : Number(el.colorCountSelect.value);
     const count = resolveColorCount();
-    state.basePalette = getRandomPalette(count);
+    state.basePalette = getRandomPalette(count, resolveMainColor());
     recomputePalette();
     renderPalette(state.palette);
     renderPreview();
     announce(`Generated a ${count}-color palette`);
+  }
+
+  /* ============================================================
+     MAIN COLOR — lets users anchor the palette around a color of
+     their choosing instead of a fully random hue. When enabled, that
+     exact color is guaranteed to appear as a swatch (see the swap in
+     getRandomPalette above), with the rest of the palette generated
+     harmonically around its hue.
+     ============================================================ */
+  function syncMainColorControl(){
+    el.mainColorEnabled.checked = state.mainColorEnabled;
+    el.mainColorInput.value = state.mainColor;
+    el.mainColorInput.disabled = !state.mainColorEnabled;
+  }
+
+  function resolveMainColor(){
+    return state.mainColorEnabled ? state.mainColor : null;
+  }
+
+  function handleMainColorChange(){
+    state.mainColorEnabled = el.mainColorEnabled.checked;
+    state.mainColor = el.mainColorInput.value;
+    el.mainColorInput.disabled = !state.mainColorEnabled;
+    state.basePalette = getRandomPalette(resolveColorCount(), resolveMainColor());
+    recomputePalette();
+    renderPalette(state.palette);
+    renderPreview();
+    announce(state.mainColorEnabled
+      ? `Generated a palette using ${state.mainColor.toUpperCase()} as the main color`
+      : 'Generated a new color palette');
   }
 
   function handleSaturationInput(){
@@ -661,6 +719,8 @@
   el.themeToggle.addEventListener('click', toggleTheme);
   el.saturationSlider.addEventListener('input', handleSaturationInput);
   el.colorCountSelect.addEventListener('change', handleColorCountChange);
+  el.mainColorEnabled.addEventListener('change', handleMainColorChange);
+  el.mainColorInput.addEventListener('input', handleMainColorChange);
 
   /* ============================================================
      INIT — starts from the "Minimal" default so the page never
@@ -677,6 +737,7 @@
     syncSaturationSlider();
     state.colorCount = DEFAULTS.minimal.palette.length;
     syncColorCountSelect();
+    syncMainColorControl();
     recomputePalette();
     state.fonts = getFontPairById(DEFAULTS.minimal.fontId);
 
