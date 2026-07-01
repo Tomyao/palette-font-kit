@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Palette Font Kit — Color Palette &amp; Font Pairing Tool</title>
+<title>Palette &amp; Font Kit — Color Palette &amp; Font Pairing Tool</title>
 <meta name="description" content="Generate cohesive color palettes and Google Font pairings, preview them live, check WCAG contrast, and export as CSS variables or JSON.">
 
 <!-- Preconnect to Google Fonts hosts so the lazily-injected preview fonts resolve faster once selected -->
@@ -23,7 +23,7 @@
 
 <header class="site-header">
   <div class="container header-inner">
-    <h1 class="app-title">Palette Font Kit</h1>
+    <h1 class="app-title">Palette &amp; Font Kit</h1>
     <button id="themeToggle" class="btn" type="button" aria-pressed="false">
       <span id="themeToggleIcon" aria-hidden="true">🌙</span>
       <span id="themeToggleLabel">Dark mode</span>
@@ -39,14 +39,20 @@
         <button id="shuffleBtn" class="btn btn-primary" type="button">
           <span aria-hidden="true">🔀</span> Shuffle <kbd class="shortcut-hint">Space</kbd>
         </button>
+        <button id="shuffleColorsBtn" class="btn btn-secondary" type="button">
+          <span aria-hidden="true">🎨</span> Shuffle Colors Only
+        </button>
+        <button id="shuffleFontsBtn" class="btn btn-secondary" type="button">
+          <span aria-hidden="true">🔤</span> Shuffle Fonts Only
+        </button>
         <button id="saveBtn" class="btn btn-secondary" type="button">
           <span aria-hidden="true">★</span> Save to Favorites <kbd class="shortcut-hint">S</kbd>
         </button>
-        <button id="copyCssBtn" class="btn btn-secondary" type="button">
-          Copy CSS <kbd class="shortcut-hint">C</kbd>
-        </button>
       </div>
       <div class="export-group">
+        <button id="copyCssBtn" class="btn btn-outline" type="button">
+          Copy CSS <kbd class="shortcut-hint">C</kbd>
+        </button>
         <button id="copyJsonBtn" class="btn btn-outline" type="button">Copy JSON</button>
         <button id="downloadJsonBtn" class="btn btn-outline" type="button">Download JSON</button>
       </div>

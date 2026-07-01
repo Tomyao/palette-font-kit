@@ -210,6 +210,8 @@
     themeToggleIcon: document.getElementById('themeToggleIcon'),
     themeToggleLabel: document.getElementById('themeToggleLabel'),
     shuffleBtn: document.getElementById('shuffleBtn'),
+    shuffleColorsBtn: document.getElementById('shuffleColorsBtn'),
+    shuffleFontsBtn: document.getElementById('shuffleFontsBtn'),
     saveBtn: document.getElementById('saveBtn'),
     copyCssBtn: document.getElementById('copyCssBtn'),
     copyJsonBtn: document.getElementById('copyJsonBtn'),
@@ -545,8 +547,10 @@
   }
 
   /* ============================================================
-     SHUFFLE — the single action that regenerates palette + fonts
-     together, wired to both the button and the Space shortcut.
+     SHUFFLE — regenerate palette + fonts together (button + Space
+     shortcut), or independently via the Colors-only / Fonts-only
+     buttons when you want to keep one half fixed while exploring
+     the other.
      ============================================================ */
   function shuffle(){
     // The saturation slider is a standing preference ("I like muted
@@ -559,6 +563,21 @@
     renderPalette(state.palette);
     renderPreview();
     announce('Generated a new palette and font pairing');
+  }
+
+  function shuffleColors(){
+    state.basePalette = getRandomPalette();
+    recomputePalette();
+    renderPalette(state.palette);
+    renderPreview();
+    announce('Generated a new color palette');
+  }
+
+  function shuffleFonts(){
+    state.fonts = pickFontPair(state.fonts);
+    applyFonts(state.fonts);
+    renderPreview();
+    announce('Generated a new font pairing');
   }
 
   /* ============================================================
@@ -603,6 +622,8 @@
      WIRE UP CONTROLS
      ============================================================ */
   el.shuffleBtn.addEventListener('click', shuffle);
+  el.shuffleColorsBtn.addEventListener('click', shuffleColors);
+  el.shuffleFontsBtn.addEventListener('click', shuffleFonts);
   el.saveBtn.addEventListener('click', saveFavorite);
   el.copyCssBtn.addEventListener('click', handleCopyCSS);
   el.copyJsonBtn.addEventListener('click', handleCopyJSON);
