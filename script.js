@@ -71,6 +71,41 @@
     return (lighter + 0.05) / (darker + 0.05);
   }
 
+  // Inverse of hslToHex — needed so the saturation slider can adjust
+  // *any* current palette (generated, curated default, or a loaded
+  // favorite) without having to separately track its HSL origin.
+  function hexToHsl(hex){
+    let { r, g, b } = hexToRgb(hex);
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    let h = 0, s = 0;
+    if (max !== min){
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max){
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        default: h = (r - g) / d + 4;
+      }
+      h *= 60;
+    }
+    return { h, s: s * 100, l: l * 100 };
+  }
+
+  /**
+   * withSaturation — scales a HEX color's saturation by `percent` (100 =
+   * unchanged as generated, 0 = grayscale), preserving its hue and
+   * lightness. Scaling relative to each color's own saturation (rather
+   * than overriding to one flat value) keeps the palette's original
+   * variety intact as the slider moves.
+   */
+  function withSaturation(hex, percent){
+    const { h, s, l } = hexToHsl(hex);
+    const adjustedS = Math.min(100, Math.max(0, s * (percent / 100)));
+    return hslToHex(h, adjustedS, l);
+  }
+
   /**
    * checkContrast — WCAG 2.1 contrast of a HEX color against pure white
    * and pure black, flagged pass/fail against the AA normal-text
@@ -159,8 +194,16 @@
 
   /* ============================================================
      STATE
+     basePalette holds the last generated/loaded colors at their
+     original saturation; palette is basePalette with the saturation
+     slider applied, recomputed from basePalette (not from palette)
+     each time so repeated adjustments never compound/drift.
      ============================================================ */
-  const state = { palette: [], fonts: null };
+  const state = { basePalette: [], palette: [], fonts: null, saturation: 100 };
+
+  function recomputePalette(){
+    state.palette = state.basePalette.map(hex => withSaturation(hex, state.saturation));
+  }
 
   const el = {
     themeToggle: document.getElementById('themeToggle'),
@@ -171,6 +214,8 @@
     copyCssBtn: document.getElementById('copyCssBtn'),
     copyJsonBtn: document.getElementById('copyJsonBtn'),
     downloadJsonBtn: document.getElementById('downloadJsonBtn'),
+    saturationSlider: document.getElementById('saturationSlider'),
+    saturationValue: document.getElementById('saturationValue'),
     liveRegion: document.getElementById('liveRegion'),
     paletteList: document.getElementById('paletteList'),
     headingFontLabel: document.getElementById('headingFontLabel'),
@@ -409,7 +454,13 @@
   }
 
   function applyFavorite(fav){
-    state.palette = fav.palette.slice();
+    // The saved colors become the new base at 100% — otherwise re-applying
+    // a favorite while the slider sits away from 100 would double-apply
+    // whatever saturation adjustment was in effect at save time.
+    state.basePalette = fav.palette.slice();
+    state.saturation = 100;
+    syncSaturationSlider();
+    recomputePalette();
     state.fonts = fav.fonts;
     applyFonts(state.fonts);
     renderPalette(state.palette);
@@ -498,12 +549,34 @@
      together, wired to both the button and the Space shortcut.
      ============================================================ */
   function shuffle(){
-    state.palette = getRandomPalette();
+    // The saturation slider is a standing preference ("I like muted
+    // palettes"), so it intentionally carries over into the new colors
+    // rather than resetting on every shuffle.
+    state.basePalette = getRandomPalette();
+    recomputePalette();
     state.fonts = pickFontPair(state.fonts);
     applyFonts(state.fonts);
     renderPalette(state.palette);
     renderPreview();
     announce('Generated a new palette and font pairing');
+  }
+
+  /* ============================================================
+     SATURATION SLIDER
+     ============================================================ */
+  function syncSaturationSlider(){
+    el.saturationSlider.value = String(state.saturation);
+    el.saturationSlider.setAttribute('aria-valuetext', `${state.saturation}%`);
+    el.saturationValue.textContent = `${state.saturation}%`;
+  }
+
+  function handleSaturationInput(){
+    state.saturation = Number(el.saturationSlider.value);
+    el.saturationSlider.setAttribute('aria-valuetext', `${state.saturation}%`);
+    el.saturationValue.textContent = `${state.saturation}%`;
+    recomputePalette();
+    renderPalette(state.palette);
+    renderPreview();
   }
 
   /* ============================================================
@@ -535,6 +608,7 @@
   el.copyJsonBtn.addEventListener('click', handleCopyJSON);
   el.downloadJsonBtn.addEventListener('click', handleDownloadJSON);
   el.themeToggle.addEventListener('click', toggleTheme);
+  el.saturationSlider.addEventListener('input', handleSaturationInput);
 
   /* ============================================================
      INIT — starts from the "Minimal" default so the page never
@@ -546,7 +620,10 @@
     const settings = loadSettings();
     applyTheme(settings.theme === 'dark' ? 'dark' : 'light');
 
-    state.palette = DEFAULTS.minimal.palette.slice();
+    state.basePalette = DEFAULTS.minimal.palette.slice();
+    state.saturation = 100;
+    syncSaturationSlider();
+    recomputePalette();
     state.fonts = getFontPairById(DEFAULTS.minimal.fontId);
 
     applyFonts(state.fonts);

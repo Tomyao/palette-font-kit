@@ -35,19 +35,25 @@
 
   <section class="controls card" aria-label="Generator controls">
     <div class="controls-row">
-      <button id="shuffleBtn" class="btn btn-primary" type="button">
-        <span aria-hidden="true">🔀</span> Shuffle <kbd class="shortcut-hint">Space</kbd>
-      </button>
-      <button id="saveBtn" class="btn btn-secondary" type="button">
-        <span aria-hidden="true">★</span> Save to Favorites <kbd class="shortcut-hint">S</kbd>
-      </button>
-      <button id="copyCssBtn" class="btn btn-secondary" type="button">
-        Copy CSS <kbd class="shortcut-hint">C</kbd>
-      </button>
+      <div class="primary-actions">
+        <button id="shuffleBtn" class="btn btn-primary" type="button">
+          <span aria-hidden="true">🔀</span> Shuffle <kbd class="shortcut-hint">Space</kbd>
+        </button>
+        <button id="saveBtn" class="btn btn-secondary" type="button">
+          <span aria-hidden="true">★</span> Save to Favorites <kbd class="shortcut-hint">S</kbd>
+        </button>
+        <button id="copyCssBtn" class="btn btn-secondary" type="button">
+          Copy CSS <kbd class="shortcut-hint">C</kbd>
+        </button>
+      </div>
       <div class="export-group">
         <button id="copyJsonBtn" class="btn btn-outline" type="button">Copy JSON</button>
         <button id="downloadJsonBtn" class="btn btn-outline" type="button">Download JSON</button>
       </div>
+    </div>
+    <div class="saturation-control">
+      <label for="saturationSlider">Saturation <span id="saturationValue" aria-hidden="true">100%</span></label>
+      <input type="range" id="saturationSlider" min="0" max="100" step="5" value="100" aria-valuetext="100%">
     </div>
     <!-- Screen-reader announcements for copy/save/shuffle/theme actions -->
     <p id="liveRegion" class="sr-only" role="status" aria-live="polite"></p>

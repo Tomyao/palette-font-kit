@@ -74,7 +74,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible{
 .header-inner{ display:flex; align-items:center; justify-content:space-between; padding:18px 20px; gap:16px; flex-wrap:wrap; }
 .app-title{ font-size:clamp(1.25rem, 1rem + 1vw, 1.6rem); }
 
-main{ padding:28px 20px 60px; display:flex; flex-direction:column; gap:24px; }
+main.container{ padding-top:28px; padding-bottom:24px; display:flex; flex-direction:column; gap:24px; }
 
 .card{
   background:var(--surface);
@@ -88,8 +88,18 @@ main{ padding:28px 20px 60px; display:flex; flex-direction:column; gap:24px; }
 .card-header h2{ font-size:1.1rem; }
 .card-hint{ color:var(--text-muted); font-size:.9rem; margin:4px 0 0; }
 
-.controls-row{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
-.export-group{ display:flex; gap:8px; margin-left:auto; flex-wrap:wrap; }
+/* Two groups (primary actions, export actions) rather than one flat row of
+   buttons + margin-left:auto — space-between naturally pins export actions
+   to the right when both groups fit on one line, and just as naturally
+   left-aligns them once they wrap onto their own line, with no breakpoint
+   needed to guess when that wrap happens. */
+.controls-row{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+.primary-actions{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.export-group{ display:flex; gap:8px; flex-wrap:wrap; }
+
+.saturation-control{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:16px; }
+.saturation-control label{ display:flex; align-items:center; gap:6px; font-size:.9rem; font-weight:600; color:var(--text); white-space:nowrap; }
+.saturation-control input[type="range"]{ flex:1; min-width:140px; accent-color:var(--accent); }
 
 .btn{
   font-family:inherit; font-size:.92rem; font-weight:600;
@@ -180,8 +190,7 @@ kbd{ font-family:ui-monospace, monospace; }
 }
 
 @media (max-width:400px){
-  .controls-row{ flex-direction:column; align-items:stretch; }
-  .export-group{ margin-left:0; }
+  .controls-row, .primary-actions, .export-group{ flex-direction:column; align-items:stretch; }
 }
 
 /* Keyboard shortcuts are meaningless on touch devices without a physical
