@@ -37,7 +37,14 @@
     <div class="controls-row">
       <div class="primary-actions">
         <button id="shuffleBtn" class="btn btn-primary" type="button">
-          <span aria-hidden="true">🔀</span> Shuffle <kbd class="shortcut-hint">Space</kbd>
+          <svg class="icon icon-shuffle" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+          Shuffle <kbd class="shortcut-hint">Space</kbd>
         </button>
         <button id="saveBtn" class="btn btn-secondary" type="button">
           <span aria-hidden="true">★</span> Save to Favorites <kbd class="shortcut-hint">S</kbd>
@@ -71,7 +78,7 @@
       </div>
     </details>
     <details id="advancedOptions" class="advanced-options">
-      <summary>Advanced options</summary>
+      <summary>Advanced Options</summary>
       <div class="controls-secondary-row">
         <div class="saturation-control">
           <label for="saturationSlider">Saturation <span id="saturationValue" aria-hidden="true">100%</span></label>
@@ -107,9 +114,23 @@
       <!-- Preview leads the column — it's what the generated aesthetic actually looks like
            applied, so it comes before the granular hex/contrast/font-name details below. -->
       <section class="card preview-card" aria-labelledby="previewHeading">
-        <div class="card-header">
-          <h2 id="previewHeading">Preview</h2>
-          <p class="card-hint"><span id="headingFontLabel">—</span> + <span id="bodyFontLabel">—</span></p>
+        <div class="card-header preview-card-header">
+          <div>
+            <h2 id="previewHeading">Preview</h2>
+            <p class="card-hint"><span id="headingFontLabel">—</span> + <span id="bodyFontLabel">—</span></p>
+          </div>
+          <!-- Mobile-only convenience: same shuffle() as the main Shuffle button
+               (and same Shuffle Options scope), just reachable without scrolling
+               back up to the controls card. Hidden on wider screens via CSS. -->
+          <button id="miniShuffleBtn" class="mini-shuffle-btn" type="button" aria-label="Shuffle">
+            <svg class="icon icon-shuffle mini-shuffle-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
         </div>
 
         <!-- Neutral live preview: background/text never change with the app's dark/light toggle -->

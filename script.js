@@ -225,6 +225,7 @@
     themeToggleIcon: document.getElementById('themeToggleIcon'),
     themeToggleLabel: document.getElementById('themeToggleLabel'),
     shuffleBtn: document.getElementById('shuffleBtn'),
+    miniShuffleBtn: document.getElementById('miniShuffleBtn'),
     shuffleColorsEnabled: document.getElementById('shuffleColorsEnabled'),
     shuffleFontsEnabled: document.getElementById('shuffleFontsEnabled'),
     saveBtn: document.getElementById('saveBtn'),
@@ -728,6 +729,13 @@
      WIRE UP CONTROLS
      ============================================================ */
   el.shuffleBtn.addEventListener('click', shuffle);
+  el.miniShuffleBtn.addEventListener('click', () => {
+    shuffle();
+    // Restart the spin flourish even on rapid repeat clicks.
+    el.miniShuffleBtn.classList.remove('is-spinning');
+    void el.miniShuffleBtn.offsetWidth;
+    el.miniShuffleBtn.classList.add('is-spinning');
+  });
   el.shuffleColorsEnabled.addEventListener('change', handleShuffleScopeChange);
   el.shuffleFontsEnabled.addEventListener('change', handleShuffleScopeChange);
   el.saveBtn.addEventListener('click', saveFavorite);

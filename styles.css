@@ -88,12 +88,48 @@ main.container{ padding-top:28px; padding-bottom:24px; display:flex; flex-direct
 .card-header h2{ font-size:1.1rem; }
 .card-hint{ color:var(--text-muted); font-size:.9rem; margin:4px 0 0; }
 
+.preview-card-header{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+
+/* Hidden by default; only shown below the same mobile breakpoint used for
+   the shortcut hints, as a shortcut back to Shuffle without scrolling up
+   to the controls card. */
+.mini-shuffle-btn{ display:none; }
+@media (max-width:680px){
+  .mini-shuffle-btn{
+    display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+    width:40px; height:40px; border-radius:50%; border:none;
+    background:var(--accent); color:var(--accent-contrast); font-size:1.15rem; cursor:pointer;
+    /* A black shadow disappears against the dark-mode card surface, so glow
+       with the accent color itself instead — visible against light or dark. */
+    box-shadow:0 2px 8px rgba(99, 102, 241, .5);
+    box-shadow:0 2px 8px color-mix(in srgb, var(--accent) 50%, transparent);
+    transition:background-color var(--transition), transform 150ms ease, box-shadow 150ms ease;
+  }
+  .mini-shuffle-btn:hover{
+    background:var(--accent-hover); transform:scale(1.1);
+    box-shadow:0 4px 16px rgba(99, 102, 241, .6);
+    box-shadow:0 4px 16px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .mini-shuffle-btn:active{
+    transform:scale(.92);
+    box-shadow:0 1px 4px rgba(99, 102, 241, .45);
+    box-shadow:0 1px 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .mini-shuffle-btn:focus-visible{ border-radius:50%; }
+
+  /* A quick spin flourish on click (JS toggles this class) — a small nod to
+     the action actually being "shuffle" rather than a generic button press. */
+  .mini-shuffle-btn .mini-shuffle-icon{ display:inline-block; }
+  .mini-shuffle-btn.is-spinning .mini-shuffle-icon{ animation:miniShuffleSpin 400ms ease; }
+  @keyframes miniShuffleSpin{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+}
+
 /* Two groups (primary actions, export actions) rather than one flat row of
    buttons + margin-left:auto — space-between naturally pins export actions
    to the right when both groups fit on one line, and just as naturally
    left-aligns them once they wrap onto their own line, with no breakpoint
    needed to guess when that wrap happens. */
-.controls-row{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+.controls-row{ display:flex; flex-wrap:wrap; gap:24px; align-items:center; justify-content:space-between; }
 .primary-actions{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
 .export-group{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
 
@@ -153,6 +189,11 @@ main.container{ padding-top:28px; padding-bottom:24px; display:flex; flex-direct
 .btn:hover{ background:var(--surface-hover); }
 .btn:active{ transform:translateY(1px); }
 .btn kbd{ font-family:inherit; font-size:.72rem; padding:1px 6px; border-radius:4px; background:rgba(127,127,127,.18); }
+
+/* Inline SVG icons (replacing emoji for a more consistent, professional
+   look) — sized off font-size and colored via currentColor so they inherit
+   whatever color/theme the surrounding button already uses. */
+.icon{ width:1.1em; height:1.1em; flex-shrink:0; }
 
 .btn-primary{ background:var(--accent); color:var(--accent-contrast); border-color:var(--accent); }
 .btn-primary:hover{ background:var(--accent-hover); border-color:var(--accent-hover); }
