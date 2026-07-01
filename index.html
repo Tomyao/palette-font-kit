@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Aesthetic Generator — Color Palette &amp; Font Pairing Tool</title>
+<meta name="description" content="Generate cohesive color palettes and Google Font pairings, preview them live, check WCAG contrast, and export as CSS variables or JSON.">
+
+<!-- Preconnect to Google Fonts hosts so the lazily-injected preview fonts resolve faster once selected -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<!-- App-shell fonts only (Inter + Source Sans 3). Loaded upfront because the UI itself needs them
+     immediately; the generated heading/body fonts are injected lazily by applyFonts() in script.js,
+     so we never fetch the full 15-pair curated set upfront. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Sans+3:wght@400;600&display=swap">
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <h1 class="app-title">Random Aesthetic Generator</h1>
+    <button id="themeToggle" class="btn" type="button" aria-pressed="false">
+      <span id="themeToggleIcon" aria-hidden="true">🌙</span>
+      <span id="themeToggleLabel">Dark mode</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="container">
+
+  <section class="controls card" aria-label="Generator controls">
+    <div class="controls-row">
+      <button id="shuffleBtn" class="btn btn-primary" type="button">
+        <span aria-hidden="true">🔀</span> Shuffle <kbd>Space</kbd>
+      </button>
+      <button id="saveBtn" class="btn btn-secondary" type="button">
+        <span aria-hidden="true">★</span> Save <kbd>S</kbd>
+      </button>
+      <button id="copyCssBtn" class="btn btn-secondary" type="button">
+        Copy CSS <kbd>C</kbd>
+      </button>
+      <div class="export-group">
+        <button id="copyJsonBtn" class="btn btn-outline" type="button">Copy JSON</button>
+        <button id="downloadJsonBtn" class="btn btn-outline" type="button">Download JSON</button>
+      </div>
+    </div>
+    <!-- Screen-reader announcements for copy/save/shuffle/theme actions -->
+    <p id="liveRegion" class="sr-only" role="status" aria-live="polite"></p>
+  </section>
+
+  <div class="main-grid">
+    <div class="primary-column">
+
+      <section class="card" aria-labelledby="paletteHeading">
+        <div class="card-header">
+          <h2 id="paletteHeading">Palette</h2>
+          <p class="card-hint">Click a swatch to copy its HEX value. Badges show WCAG AA contrast vs. white and black.</p>
+        </div>
+        <ul id="paletteList" class="palette-grid"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="fontsHeading">
+        <div class="card-header">
+          <h2 id="fontsHeading">Font Pairing</h2>
+          <p class="card-hint"><span id="headingFontLabel">—</span> + <span id="bodyFontLabel">—</span></p>
+        </div>
+
+        <!-- Neutral live preview: background/text never change with the app's dark/light toggle -->
+        <div id="previewArea" class="preview-area">
+          <p class="preview-eyebrow">Live Preview</p>
+          <h3 id="previewHeadline" class="preview-headline">Design with confidence</h3>
+          <p id="previewSubhead" class="preview-subhead">A cohesive palette and font pairing, generated instantly.</p>
+          <p id="previewBody" class="preview-body">The quick brown fox jumps over the lazy dog. This paragraph uses the generated body font at a comfortable reading size, so you can judge legibility before committing to a pairing.</p>
+          <button id="previewButton" class="preview-button" type="button">Get Started</button>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="secondary-column">
+      <section class="card" aria-labelledby="favoritesHeading">
+        <div class="card-header">
+          <h2 id="favoritesHeading">Favorites</h2>
+        </div>
+        <p id="favoritesEmpty" class="card-hint">No favorites saved yet. Press <kbd>S</kbd> or click Save to add the current combination.</p>
+        <ul id="favoritesList" class="favorites-list"></ul>
+      </section>
+    </aside>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Keyboard shortcuts: <kbd>Space</kbd> shuffle · <kbd>S</kbd> save · <kbd>C</kbd> copy CSS. No tracking, no build step. Released under the MIT License.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
