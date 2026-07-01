@@ -57,9 +57,22 @@
         <button id="downloadJsonBtn" class="btn btn-outline" type="button">Download JSON</button>
       </div>
     </div>
-    <div class="saturation-control">
-      <label for="saturationSlider">Saturation <span id="saturationValue" aria-hidden="true">100%</span></label>
-      <input type="range" id="saturationSlider" min="0" max="100" step="5" value="100" aria-valuetext="100%">
+    <div class="controls-secondary-row">
+      <div class="saturation-control">
+        <label for="saturationSlider">Saturation <span id="saturationValue" aria-hidden="true">100%</span></label>
+        <input type="range" id="saturationSlider" min="0" max="100" step="5" value="100" aria-valuetext="100%">
+      </div>
+      <div class="color-count-control">
+        <label for="colorCountSelect">Number of colors</label>
+        <select id="colorCountSelect">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5" selected>5</option>
+          <option value="6">6</option>
+          <option value="random">Random (2-6)</option>
+        </select>
+      </div>
     </div>
     <!-- Screen-reader announcements for copy/save/shuffle/theme actions -->
     <p id="liveRegion" class="sr-only" role="status" aria-live="polite"></p>

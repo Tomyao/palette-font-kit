@@ -97,9 +97,19 @@ main.container{ padding-top:28px; padding-bottom:24px; display:flex; flex-direct
 .primary-actions{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
 .export-group{ display:flex; gap:8px; flex-wrap:wrap; }
 
-.saturation-control{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:16px; }
+.controls-secondary-row{ display:flex; flex-wrap:wrap; align-items:center; gap:24px; margin-top:16px; }
+
+.saturation-control{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; flex:1 1 220px; }
 .saturation-control label{ display:flex; align-items:center; gap:6px; font-size:.9rem; font-weight:600; color:var(--text); white-space:nowrap; }
 .saturation-control input[type="range"]{ flex:1; min-width:140px; accent-color:var(--accent); }
+
+.color-count-control{ display:flex; align-items:center; gap:8px; }
+.color-count-control label{ font-size:.9rem; font-weight:600; color:var(--text); white-space:nowrap; }
+.color-count-control select{
+  font-family:inherit; font-size:.9rem; font-weight:600; color:var(--text);
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding:6px 10px; cursor:pointer;
+}
 
 .btn{
   font-family:inherit; font-size:.92rem; font-weight:600;

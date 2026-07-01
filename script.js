@@ -133,16 +133,17 @@
      ============================================================ */
 
   /**
-   * getRandomPalette — builds a 4-6 color palette from one of five
-   * simple HSL harmony rules (analogous / complementary / split-
-   * complementary / triadic / monochrome), with lightness spread
-   * dark→light so the result reads as a usable hierarchy rather than
-   * same-value colors. This is a simplified color-theory model, not a
-   * full perceptual algorithm — traded off deliberately to keep every
-   * generated result cohesive in a dependency-free static file.
+   * getRandomPalette — builds a color palette (2-6 swatches, 4-6 by
+   * default) from one of five simple HSL harmony rules (analogous /
+   * complementary / split-complementary / triadic / monochrome), with
+   * lightness spread dark→light so the result reads as a usable
+   * hierarchy rather than same-value colors. This is a simplified
+   * color-theory model, not a full perceptual algorithm — traded off
+   * deliberately to keep every generated result cohesive in a
+   * dependency-free static file.
    */
-  function getRandomPalette(){
-    const count = randInt(4, 6);
+  function getRandomPalette(count = randInt(4, 6)){
+    count = Math.min(6, Math.max(2, count));
     const baseHue = randInt(0, 359);
     const schemes = ['analogous', 'complementary', 'splitComplementary', 'triadic', 'monochrome'];
     const scheme = schemes[randInt(0, schemes.length - 1)];
@@ -199,7 +200,7 @@
      slider applied, recomputed from basePalette (not from palette)
      each time so repeated adjustments never compound/drift.
      ============================================================ */
-  const state = { basePalette: [], palette: [], fonts: null, saturation: 100 };
+  const state = { basePalette: [], palette: [], fonts: null, saturation: 100, colorCount: 5 };
 
   function recomputePalette(){
     state.palette = state.basePalette.map(hex => withSaturation(hex, state.saturation));
@@ -218,6 +219,7 @@
     downloadJsonBtn: document.getElementById('downloadJsonBtn'),
     saturationSlider: document.getElementById('saturationSlider'),
     saturationValue: document.getElementById('saturationValue'),
+    colorCountSelect: document.getElementById('colorCountSelect'),
     liveRegion: document.getElementById('liveRegion'),
     paletteList: document.getElementById('paletteList'),
     headingFontLabel: document.getElementById('headingFontLabel'),
@@ -462,6 +464,8 @@
     state.basePalette = fav.palette.slice();
     state.saturation = 100;
     syncSaturationSlider();
+    state.colorCount = fav.palette.length;
+    syncColorCountSelect();
     recomputePalette();
     state.fonts = fav.fonts;
     applyFonts(state.fonts);
@@ -553,10 +557,10 @@
      the other.
      ============================================================ */
   function shuffle(){
-    // The saturation slider is a standing preference ("I like muted
-    // palettes"), so it intentionally carries over into the new colors
-    // rather than resetting on every shuffle.
-    state.basePalette = getRandomPalette();
+    // The saturation slider and color count are standing preferences
+    // ("I like muted 3-color palettes"), so they intentionally carry
+    // over into the new colors rather than resetting on every shuffle.
+    state.basePalette = getRandomPalette(resolveColorCount());
     recomputePalette();
     state.fonts = pickFontPair(state.fonts);
     applyFonts(state.fonts);
@@ -566,7 +570,7 @@
   }
 
   function shuffleColors(){
-    state.basePalette = getRandomPalette();
+    state.basePalette = getRandomPalette(resolveColorCount());
     recomputePalette();
     renderPalette(state.palette);
     renderPreview();
@@ -587,6 +591,32 @@
     el.saturationSlider.value = String(state.saturation);
     el.saturationSlider.setAttribute('aria-valuetext', `${state.saturation}%`);
     el.saturationValue.textContent = `${state.saturation}%`;
+  }
+
+  /* ============================================================
+     COLOR COUNT — lets users pin the palette to a specific size
+     (2-6), or pick "Random" to have each shuffle roll a fresh count
+     in that same 2-6 range instead of a fixed one.
+     ============================================================ */
+  function syncColorCountSelect(){
+    el.colorCountSelect.value = String(state.colorCount);
+  }
+
+  // state.colorCount is either a fixed number (2-6) or the 'random'
+  // sentinel; this resolves it to an actual count for getRandomPalette,
+  // re-rolling on every call so "Random" picks a new size each shuffle.
+  function resolveColorCount(){
+    return state.colorCount === 'random' ? randInt(2, 6) : state.colorCount;
+  }
+
+  function handleColorCountChange(){
+    state.colorCount = el.colorCountSelect.value === 'random' ? 'random' : Number(el.colorCountSelect.value);
+    const count = resolveColorCount();
+    state.basePalette = getRandomPalette(count);
+    recomputePalette();
+    renderPalette(state.palette);
+    renderPreview();
+    announce(`Generated a ${count}-color palette`);
   }
 
   function handleSaturationInput(){
@@ -630,6 +660,7 @@
   el.downloadJsonBtn.addEventListener('click', handleDownloadJSON);
   el.themeToggle.addEventListener('click', toggleTheme);
   el.saturationSlider.addEventListener('input', handleSaturationInput);
+  el.colorCountSelect.addEventListener('change', handleColorCountChange);
 
   /* ============================================================
      INIT — starts from the "Minimal" default so the page never
@@ -644,6 +675,8 @@
     state.basePalette = DEFAULTS.minimal.palette.slice();
     state.saturation = 100;
     syncSaturationSlider();
+    state.colorCount = DEFAULTS.minimal.palette.length;
+    syncColorCountSelect();
     recomputePalette();
     state.fonts = getFontPairById(DEFAULTS.minimal.fontId);
 
